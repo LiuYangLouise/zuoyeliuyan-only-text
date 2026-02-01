@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reborn黑皮书 - 口令页面生成器</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto', 'Noto Sans SC', sans-serif;
+            background-color: #1A1A1A;
+            color: #FFFFFF;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            transition: all 0.5s ease;
+            overflow-y: auto;
+        }
+        
+        body.light-theme {
+            background-color: #FFFFFF;
+            color: #1A1A1A;
+        }
+        
+        /* 主容器 */
+        .main-container {
+            width: 100%;
+            max-width: 800px;
+            background-color: #1A1A1A;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            position: relative;
+            margin: 40px 0;
+        }
+        
+        body.light-theme .main-container {
+            background-color: #FFFFFF;
+            border: 1px solid #E0E0E0;
+        }
+        
+        /* Logo区域样式 */
+        .logo-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 60px;
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        /* 蜂窝状六边形图标 */
+        .hexagon-icon {
+            position: relative;
+            width: 60px;
+            height: 70px;
+            margin-right: 20px;
+        }
+        
+        .hexagon {
+            position: absolute;
+            width: 60px;
+            height: 70px;
+            background-color: transparent;
+            border: 2px solid #FFFFFF;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+        
+        body.light-theme .hexagon {
+            border-color: #1A1A1A;
+        }
+        
+        .hexagon:nth-child(1) {
+            top: 0;
+            left: 0;
+        }
+        
+        .hexagon:nth-child(2) {
+            top: 10px;
+            left: 35px;
+            transform: scale(0.85);
+            opacity: 0.8;
+        }
+        
+        .hexagon:nth-child(3) {
+            top: 10px;
+            left: -35px;
+            transform: scale(0.85);
+            opacity: 0.8;
+        }
+        
+        .hexagon:nth-child(4) {
+            top: 40px;
+            left: 18px;
+            transform: scale(0.7);
+            opacity: 0.6;
+        }
+        
+        .hexagon:nth-child(5) {
+            top: 40px;
+            left: -18px;
+            transform: scale(0.7);
+            opacity: 0.6;
+        }
+        
+        /* Logo文字样式 */
+        .logo-text {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            font-weight: 300;
+            color: #CCCCCC;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-top: 10px;
+        }
+        
+        body.light-theme .subtitle {
+            color: #666666;
+        }
+        
+        /* 主要内容区域 */
+        .content-area {
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        .description {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #CCCCCC;
+            margin-bottom: 50px;
+            font-weight: 300;
+        }
+        
+        body.light-theme .description {
+            color: #666666;
+        }
+        
+        /* 口令生成按钮样式 */
+        .password-generate-box {
+            width: 280px;
+            height: 180px;
+            background-color: #262626;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            border: none;
+            color: #FFFFFF;
+            font-size: 1.2rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            margin: 0 auto 30px;
+        }
+        
+        body.light-theme .password-generate-box {
+            background-color: #F5F5F5;
+            color: #1A1A1A;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .password-generate-box:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        body.light-theme .password-generate-box:hover {
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .password-generate-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .password-generate-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        
+        /* 输入区域 */
+        .input-section {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto 30px;
+            display: none;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .input-label {
+            font-size: 0.95rem;
+            color: #CCCCCC;
+            font-weight: 400;
+            text-align: left;
+        }
+        
+        body.light-theme .input-label {
+            color: #666666;
+        }
+        
+        .password-input {
+            width: 100%;
+            padding: 16px 20px;
+            background-color: #262626;
+            border: 2px solid #333333;
+            border-radius: 10px;
+            color: #FFFFFF;
+            font-size: 1.1rem;
+            font-family: 'Noto Sans SC', sans-serif;
+            transition: all 0.3s ease;
+        }
+        
+        body.light-theme .password-input {
+            background-color: #F5F5F5;
+            border-color: #E0E0E0;
+            color: #1A1A1A;
+        }
+        
+        .password-input:focus {
+            outline: none;
+            border-color: #84AFFF;
+            box-shadow: 0 0 0 3px rgba(132, 175, 255, 0.2);
+        }
+        
+        /* 按钮组 */
+        .button-group {
+            display: flex;
+            gap: 15px;
+            width: 100%;
+            justify-content: center;
+            margin-top: 10px;
+        }
+        
+        .action-button {
+            flex: 1;
+            max-width: 180px;
+            padding: 16px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .confirm-button {
+            background-color: #4A6FA5;
+            color: white;
+        }
+        
+        .confirm-button:hover {
+            background-color: #3A5A8C;
+            transform: translateY(-2px);
+        }
+        
+        .reset-button {
+            background-color: #6C757D;
+            color: white;
+        }
+        
+        .reset-button:hover {
+            background-color: #5A6268;
+            transform: translateY(-2px);
+        }
+        
+        /* 结果区域 */
+        .result-section {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            display: none;
+        }
+        
+        .result-card {
+            background-color: rgba(23, 162, 184, 0.1);
+            border: 1px solid rgba(23, 162, 184, 0.2);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        
+        .result-title {
+            font-weight: 600;
+            color: #17A2B8;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+        
+        .url-display {
+            width: 100%;
+            padding: 12px 15px;
+            background-color: #262626;
+            border: 1px solid #333333;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            white-space: nowrap;
+            margin-bottom: 15px;
+            color: #FFFFFF;
+            word-break: break-all;
+        }
+        
+        body.light-theme .url-display {
+            background-color: #F5F5F5;
+            border-color: #E0E0E0;
+            color: #1A1A1A;
+        }
+        
+        /* 可点击的链接样式 */
+        .url-link {
+            color: #84AFFF;
+            text-decoration: none;
+            cursor: pointer;
+            display: block;
+            text-align: center;
+            padding: 12px;
+            background-color: rgba(132, 175, 255, 0.1);
+            border-radius: 6px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            word-break: break-all;
+        }
+        
+        .url-link:hover {
+            background-color: rgba(132, 175, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        body.light-theme .url-link {
+            color: #4A6FA5;
+            background-color: rgba(74, 111, 165, 0.1);
+        }
+        
+        body.light-theme .url-link:hover {
+            background-color: rgba(74, 111, 165, 0.2);
+        }
+        
+        .copy-button {
+            background-color: #17A2B8;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .copy-button:hover {
+            background-color: #138496;
+        }
+        
+        .copy-success {
+            color: #28A745;
+            font-size: 0.85rem;
+            text-align: center;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .instructions {
+            color: #999999;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        body.light-theme .instructions {
+            color: #666666;
+        }
+        
+        /* 主题切换滑块 */
+        .theme-slider-container {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .theme-slider {
+            width: 60px;
+            height: 30px;
+            background-color: #262626;
+            border-radius: 15px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        body.light-theme .theme-slider {
+            background-color: #F5F5F5;
+        }
+        
+        .slider-dot {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            background-color: #FFFFFF;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        
+        body.light-theme .slider-dot {
+            background-color: #1A1A1A;
+            left: 33px;
+        }
+        
+        /* 底部信息区域 */
+        .footer {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 30px;
+            border-top: 1px solid #262626;
+            font-size: 0.9rem;
+            color: #999999;
+            text-align: center;
+        }
+        
+        body.light-theme .footer {
+            border-top-color: #E0E0E0;
+            color: #666666;
+        }
+        
+        .copyright {
+            font-weight: 300;
+            font-size: 1rem;
+            margin-bottom: 30px;
+        }
+        
+        .date-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+        
+        .date-container {
+            display: flex;
+            justify-content: center;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .date-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 50px;
+        }
+        
+        .date-value {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #FFFFFF;
+            line-height: 1;
+        }
+        
+        body.light-theme .date-value {
+            color: #1A1A1A;
+        }
+        
+        .date-label {
+            font-size: 0.8rem;
+            color: #999999;
+            margin-top: 4px;
+        }
+        
+        .weekday {
+            font-size: 1rem;
+            color: #CCCCCC;
+            font-weight: 400;
+            margin-bottom: 5px;
+        }
+        
+        body.light-theme .weekday {
+            color: #666666;
+        }
+        
+        .for-every-reborner {
+            font-size: 0.7rem;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #CCCCCC;
+            margin-top: 5px;
+        }
+        
+        body.light-theme .for-every-reborner {
+            color: #666666;
+        }
+        
+        /* 六边形动画 */
+        @keyframes hexagonGroupAppear {
+            0% {
+                opacity: 0;
+                transform: scale(0.8) rotate(10deg);
+            }
+            20% {
+                opacity: 1;
+                transform: scale(1) rotate(0);
+            }
+            80% {
+                opacity: 1;
+                transform: scale(1) rotate(0);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0.8) rotate(-10deg);
+            }
+        }
+        
+        .hexagon {
+            animation: hexagonGroupAppear 3.5s ease-in-out infinite;
+            opacity: 0;
+        }
+        
+        /* 所有六边形同时开始动画，保持同步 */
+        .hexagon:nth-child(1) { animation-delay: 0s; }
+        .hexagon:nth-child(2) { animation-delay: 0s; }
+        .hexagon:nth-child(3) { animation-delay: 0s; }
+        .hexagon:nth-child(4) { animation-delay: 0s; }
+        .hexagon:nth-child(5) { animation-delay: 0s; }
+        
+        /* 状态消息 */
+        .status-message {
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+            width: 100%;
+        }
+        
+        .status-success {
+            background-color: rgba(40, 167, 69, 0.1);
+            color: #28A745;
+            border: 1px solid rgba(40, 167, 69, 0.2);
+        }
+        
+        .status-error {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: #DC3545;
+            border: 1px solid rgba(220, 53, 69, 0.2);
+        }
+        
+        /* 留言输入框样式 */
+        .message-input {
+            width: 100%;
+            padding: 16px 20px;
+            background-color: #262626;
+            border: 2px solid #333333;
+            border-radius: 10px;
+            color: #FFFFFF;
+            font-size: 1rem;
+            font-family: 'Noto Sans SC', sans-serif;
+            transition: all 0.3s ease;
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        body.light-theme .message-input {
+            background-color: #F5F5F5;
+            border-color: #E0E0E0;
+            color: #1A1A1A;
+        }
+        
+        .message-input:focus {
+            outline: none;
+            border-color: #84AFFF;
+            box-shadow: 0 0 0 3px rgba(132, 175, 255, 0.2);
+        }
+        
+        /* 作业布置区域 */
+        .assignment-section {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto 30px;
+            display: none;
+        }
+        
+        .assignment-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .assignment-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .assignment-label {
+            font-size: 0.95rem;
+            color: #CCCCCC;
+            font-weight: 400;
+            text-align: left;
+        }
+        
+        body.light-theme .assignment-label {
+            color: #666666;
+        }
+        
+        .assignment-input {
+            width: 100%;
+            padding: 14px 18px;
+            background-color: #262626;
+            border: 2px solid #333333;
+            border-radius: 10px;
+            color: #FFFFFF;
+            font-size: 1rem;
+            font-family: 'Noto Sans SC', sans-serif;
+            transition: all 0.3s ease;
+        }
+        
+        body.light-theme .assignment-input {
+            background-color: #F5F5F5;
+            border-color: #E0E0E0;
+            color: #1A1A1A;
+        }
+        
+        .assignment-input:focus {
+            outline: none;
+            border-color: #84AFFF;
+            box-shadow: 0 0 0 3px rgba(132, 175, 255, 0.2);
+        }
+        
+        /* 学生端作业显示样式 */
+        .teacher-message {
+            background-color: rgba(23, 162, 184, 0.1);
+            border: 1px solid rgba(23, 162, 184, 0.2);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: left;
+        }
+        
+        .teacher-message-title {
+            font-weight: 600;
+            color: #17A2B8;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+        
+        body.light-theme .teacher-message-title {
+            color: #1A1A1A;
+        }
+        
+        .teacher-message-content {
+            color: #CCCCCC;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+        
+        body.light-theme .teacher-message-content {
+            color: #444444;
+        }
+        
+        .assignment-container {
+            width: 100%;
+            margin-bottom: 25px;
+        }
+        
+        .assignment-box {
+            background-color: rgba(40, 167, 69, 0.1);
+            border: 1px solid rgba(40, 167, 69, 0.2);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .assignment-box-title {
+            font-weight: 600;
+            color: #28A745;
+            margin-bottom: 10px;
+            font-size: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        body.light-theme .assignment-box-title {
+            color: #1A1A1A;
+        }
+        
+        .assignment-content {
+            color: #CCCCCC;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+        
+        body.light-theme .assignment-content {
+            color: #444444;
+        }
+        
+        .no-assignment {
+            color: #999999;
+            font-style: italic;
+            text-align: center;
+            padding: 20px;
+            background-color: rgba(108, 117, 125, 0.1);
+            border-radius: 10px;
+            border: 1px dashed rgba(108, 117, 125, 0.3);
+        }
+        
+        body.light-theme .no-assignment {
+            color: #666666;
+        }
+        
+        /* 结果区域链接样式 */
+        .result-links {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 30px 20px;
+            }
+            
+            .logo-text {
+                font-size: 2rem;
+            }
+            
+            .password-generate-box {
+                width: 240px;
+                height: 160px;
+            }
+            
+            .password-generate-text {
+                font-size: 1.2rem;
+            }
+            
+            .date-container {
+                gap: 6px;
+            }
+            
+            .date-value {
+                font-size: 1.6rem;
+            }
+            
+            .button-group {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .action-button {
+                max-width: 100%;
+                width: 100%;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .logo-container {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+            
+            .hexagon-icon {
+                margin-right: 0;
+                margin-bottom: 10px;
+            }
+            
+            .logo-text {
+                font-size: 1.8rem;
+            }
+            
+            .password-generate-box {
+                width: 200px;
+                height: 140px;
+                padding: 15px;
+            }
+            
+            .password-generate-text {
+                font-size: 1.1rem;
+            }
+            
+            .date-container {
+                gap: 4px;
+            }
+            
+            .date-value {
+                font-size: 1.4rem;
+            }
+            
+            .input-section {
+                max-width: 300px;
+            }
+            
+            .result-section {
+                max-width: 350px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- 主题切换滑块 -->
+        <div class="theme-slider-container">
+            <div class="theme-slider" id="themeSlider">
+                <div class="slider-dot"></div>
+            </div>
+        </div>
+        
+        <!-- Logo区域 -->
+        <div class="logo-section">
+            <div class="logo-container">
+                <div class="hexagon-icon">
+                    <div class="hexagon"></div>
+                    <div class="hexagon"></div>
+                    <div class="hexagon"></div>
+                    <div class="hexagon"></div>
+                    <div class="hexagon"></div>
+                </div>
+                <div class="logo-text" id="logoText">Reborn黑皮书</div>
+            </div>
+            <div class="subtitle" id="pageSubtitle">口令页面生成器</div>
+        </div>
+        
+        <!-- 主要内容区域 -->
+        <div class="content-area">
+            <p class="description" id="description">
+                为您的学习系统创建安全的访问入口。<br>
+                设置口令后生成可分享的链接，学生输入正确口令即可进入学习系统。
+            </p>
+            
+            <!-- 口令生成按钮 -->
+            <button class="password-generate-box" id="passwordGenerateBox">
+                <div class="password-generate-icon">🔑</div>
+                <div class="password-generate-text">生成口令页面</div>
+            </button>
+            
+            <!-- 口令输入区域 -->
+            <div class="input-section" id="inputSection">
+                <div class="input-group">
+                    <label class="input-label">设置访问口令：</label>
+                    <input type="text" class="password-input" id="passwordInput" 
+                           placeholder="输入4-20位口令（例如：reborn2024）" maxlength="20">
+                </div>
+                
+                <div class="button-group">
+                    <button class="action-button confirm-button" id="confirmButton">
+                        <span>✅</span>
+                        <span>下一步</span>
+                    </button>
+                    <button class="action-button reset-button" id="resetButton">
+                        <span>🔄</span>
+                        <span>重新设置</span>
+                    </button>
+                </div>
+                
+                <!-- 状态消息 -->
+                <div class="status-message" id="statusMessage"></div>
+            </div>
+            
+            <!-- 作业布置区域 -->
+            <div class="assignment-section" id="assignmentSection">
+                <div class="input-group" style="margin-bottom: 20px;">
+                    <label class="input-label">给学生的留言：</label>
+                    <textarea class="message-input" id="teacherMessage" 
+                              placeholder="输入想对学生说的话（例如：请按时完成作业，认真复习等）"></textarea>
+                </div>
+                
+                <div class="assignment-list">
+                    <div class="assignment-item">
+                        <label class="assignment-label">作业 1：</label>
+                        <input type="text" class="assignment-input" id="assignment1" 
+                               placeholder="输入作业内容（例如：完成数学练习册第1-3页）">
+                    </div>
+                    <div class="assignment-item">
+                        <label class="assignment-label">作业 2：</label>
+                        <input type="text" class="assignment-input" id="assignment2" 
+                               placeholder="输入作业内容（例如：背诵英语单词10个）">
+                    </div>
+                    <div class="assignment-item">
+                        <label class="assignment-label">作业 3：</label>
+                        <input type="text" class="assignment-input" id="assignment3" 
+                               placeholder="输入作业内容（例如：预习语文课文）">
+                    </div>
+                    <div class="assignment-item">
+                        <label class="assignment-label">作业 4：</label>
+                        <input type="text" class="assignment-input" id="assignment4" 
+                               placeholder="输入作业内容（选填）">
+                    </div>
+                    <div class="assignment-item">
+                        <label class="assignment-label">作业 5：</label>
+                        <input type="text" class="assignment-input" id="assignment5" 
+                               placeholder="输入作业内容（选填）">
+                    </div>
+                    <div class="assignment-item">
+                        <label class="assignment-label">作业 6：</label>
+                        <input type="text" class="assignment-input" id="assignment6" 
+                               placeholder="输入作业内容（选填）">
+                    </div>
+                </div>
+                
+                <div class="button-group">
+                    <button class="action-button confirm-button" id="generatePageButton">
+                        <span>✅</span>
+                        <span>生成页面</span>
+                    </button>
+                    <button class="action-button reset-button" id="backToPasswordButton">
+                        <span>↩️</span>
+                        <span>返回</span>
+                    </button>
+                </div>
+                
+                <!-- 状态消息 -->
+                <div class="status-message" id="assignmentStatusMessage"></div>
+            </div>
+            
+            <!-- 结果区域 -->
+            <div class="result-section" id="resultSection">
+                <div class="result-card">
+                    <div class="result-title">✅ 口令页面已生成！</div>
+                    
+                    <div class="result-links">
+                        <!-- 可点击的直接链接 -->
+                        <a href="#" class="url-link" id="directLink" target="_blank">
+                            <span>🔗</span>
+                            <span>点击直接打开学生页面</span>
+                        </a>
+                        
+                        <!-- 用于复制的URL -->
+                        <div class="url-display" id="generatedUrl">
+                            <!-- URL将在这里显示 -->
+                        </div>
+                    </div>
+                    
+                    <button class="copy-button" id="copyUrlBtn">
+                        <span>📋</span>
+                        <span>复制页面链接</span>
+                    </button>
+                    <div class="copy-success" id="copySuccess">✓ 链接已复制到剪贴板</div>
+                </div>
+                
+                <div class="instructions">
+                    <strong>使用说明：</strong><br>
+                    1. 点击上方链接或复制链接发送给学生<br>
+                    2. 学生打开链接后输入您设置的口令<br>
+                    3. 口令正确即可查看作业和留言<br>
+                    4. 可多次使用，无需重复生成
+                </div>
+                
+                <div class="button-group" style="margin-top: 25px;">
+                    <button class="action-button reset-button" id="newPasswordBtn">
+                        <span>🔄</span>
+                        <span>生成新口令页面</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 底部信息 -->
+        <div class="footer">
+            <div class="copyright" id="copyright">安全访问，专注学习</div>
+            <div class="date-section">
+                <div class="date-container">
+                    <div class="date-item">
+                        <div class="date-value" id="year">2026</div>
+                        <div class="date-label">年</div>
+                    </div>
+                    <div class="date-item">
+                        <div class="date-value" id="month">01</div>
+                        <div class="date-label">月</div>
+                    </div>
+                    <div class="date-item">
+                        <div class="date-value" id="day">15</div>
+                        <div class="date-label">日</div>
+                    </div>
+                </div>
+                <div class="weekday" id="weekday">星期三</div>
+                <div class="for-every-reborner">FOR EVERY REBORNER</div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 获取当前日期
+        function getCurrentDate() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            
+            const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+            const weekday = weekdays[now.getDay()];
+            
+            return { year, month, day, weekday };
+        }
+        
+        // 更新日期显示
+        function updateDateDisplay() {
+            const date = getCurrentDate();
+            document.getElementById('year').textContent = date.year;
+            document.getElementById('month').textContent = date.month;
+            document.getElementById('day').textContent = date.day;
+            document.getElementById('weekday').textContent = date.weekday;
+        }
+        
+        // 主题切换功能
+        function setupThemeToggle() {
+            const themeSlider = document.getElementById('themeSlider');
+            const logoText = document.getElementById('logoText');
+            const body = document.body;
+            
+            themeSlider.addEventListener('click', function() {
+                if (body.classList.contains('light-theme')) {
+                    body.classList.remove('light-theme');
+                    logoText.textContent = 'Reborn黑皮书';
+                    localStorage.setItem('theme', 'dark');
+                } else {
+                    body.classList.add('light-theme');
+                    logoText.textContent = 'Reborn白皮书';
+                    localStorage.setItem('theme', 'light');
+                }
+            });
+            
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'light') {
+                body.classList.add('light-theme');
+                logoText.textContent = 'Reborn白皮书';
+            }
+        }
+        
+        // 显示口令输入区域
+        function showPasswordInput() {
+            const passwordGenerateBox = document.getElementById('passwordGenerateBox');
+            const inputSection = document.getElementById('inputSection');
+            const resultSection = document.getElementById('resultSection');
+            const assignmentSection = document.getElementById('assignmentSection');
+            
+            passwordGenerateBox.style.display = 'none';
+            inputSection.style.display = 'block';
+            resultSection.style.display = 'none';
+            assignmentSection.style.display = 'none';
+            
+            // 清空输入框和状态消息
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('statusMessage').style.display = 'none';
+            
+            // 自动聚焦到输入框
+            document.getElementById('passwordInput').focus();
+        }
+        
+        // 显示作业布置区域
+        function showAssignmentSection() {
+            const password = document.getElementById('passwordInput').value.trim();
+            const statusMessage = document.getElementById('statusMessage');
+            
+            if (!password) {
+                statusMessage.textContent = '请输入一个有效的口令';
+                statusMessage.className = 'status-message status-error';
+                statusMessage.style.display = 'block';
+                return;
+            }
+            
+            if (password.length < 4) {
+                statusMessage.textContent = '口令长度至少为4个字符';
+                statusMessage.className = 'status-message status-error';
+                statusMessage.style.display = 'block';
+                return;
+            }
+            
+            // 隐藏输入区域，显示作业布置区域
+            document.getElementById('inputSection').style.display = 'none';
+            document.getElementById('assignmentSection').style.display = 'block';
+            
+            // 清空作业输入框
+            for (let i = 1; i <= 6; i++) {
+                document.getElementById(`assignment${i}`).value = '';
+            }
+            
+            // 清空留言
+            document.getElementById('teacherMessage').value = '';
+            
+            // 滚动到顶部
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // 返回到口令输入
+        function backToPasswordInput() {
+            document.getElementById('assignmentSection').style.display = 'none';
+            document.getElementById('inputSection').style.display = 'block';
+            
+            // 清空状态消息
+            document.getElementById('assignmentStatusMessage').style.display = 'none';
+            
+            // 自动聚焦到口令输入框
+            document.getElementById('passwordInput').focus();
+        }
+        
+        // 生成完整页面
+        function generateFullPage() {
+            const password = document.getElementById('passwordInput').value.trim();
+            const teacherMessage = document.getElementById('teacherMessage').value.trim();
+            
+            // 收集作业
+            const assignments = [];
+            for (let i = 1; i <= 6; i++) {
+                const assignment = document.getElementById(`assignment${i}`).value.trim();
+                if (assignment) {
+                    assignments.push(assignment);
+                }
+            }
+            
+            // 至少需要一个作业
+            if (assignments.length === 0) {
+                const assignmentStatusMessage = document.getElementById('assignmentStatusMessage');
+                assignmentStatusMessage.textContent = '请至少输入一个作业';
+                assignmentStatusMessage.className = 'status-message status-error';
+                assignmentStatusMessage.style.display = 'block';
+                return;
+            }
+            
+            // 保存数据到本地存储
+            const pageData = {
+                password: password,
+                teacherMessage: teacherMessage,
+                assignments: assignments,
+                date: getCurrentDate()
+            };
+            
+            // 保存数据
+            localStorage.setItem('page_data', JSON.stringify(pageData));
+            
+            // 显示成功消息
+            const assignmentStatusMessage = document.getElementById('assignmentStatusMessage');
+            assignmentStatusMessage.textContent = `已设置 ${assignments.length} 个作业`;
+            assignmentStatusMessage.className = 'status-message status-success';
+            assignmentStatusMessage.style.display = 'block';
+            
+            // 稍后显示结果区域
+            setTimeout(() => {
+                showResultSection(password, pageData);
+            }, 1000);
+        }
+        
+        // 显示结果区域
+        function showResultSection(password, pageData) {
+            const assignmentSection = document.getElementById('assignmentSection');
+            const resultSection = document.getElementById('resultSection');
+            
+            assignmentSection.style.display = 'none';
+            resultSection.style.display = 'block';
+            
+            // 生成页面URL
+            const pageUrl = generatePasswordPageUrl(password);
+            document.getElementById('generatedUrl').textContent = pageUrl;
+            
+            // 设置可点击的直接链接
+            const directLink = document.getElementById('directLink');
+            directLink.href = pageUrl;
+            
+            // 隐藏复制成功消息
+            document.getElementById('copySuccess').style.display = 'none';
+            
+            // 滚动到结果区域
+            resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        
+        // 生成口令页面URL（使用URL参数）
+        function generatePasswordPageUrl(password) {
+            // 使用Base64编码口令，避免URL特殊字符问题
+            const encodedPassword = btoa(encodeURIComponent(password));
+            
+            // 生成页面URL，包含口令参数
+            const baseUrl = window.location.href.split('?')[0].split('#')[0];
+            const pageUrl = `${baseUrl}#password_page=${encodedPassword}`;
+            
+            return pageUrl;
+        }
+        
+        // 重新设置口令
+        function resetPassword() {
+            const passwordInput = document.getElementById('passwordInput');
+            const statusMessage = document.getElementById('statusMessage');
+            
+            passwordInput.value = '';
+            statusMessage.style.display = 'none';
+            passwordInput.focus();
+        }
+        
+        // 生成新口令页面
+        function newPasswordPage() {
+            const passwordGenerateBox = document.getElementById('passwordGenerateBox');
+            const resultSection = document.getElementById('resultSection');
+            
+            passwordGenerateBox.style.display = 'block';
+            resultSection.style.display = 'none';
+        }
+        
+        // 复制URL功能
+        function setupCopyUrl() {
+            const copyUrlBtn = document.getElementById('copyUrlBtn');
+            const copySuccess = document.getElementById('copySuccess');
+            const generatedUrl = document.getElementById('generatedUrl');
+            
+            copyUrlBtn.addEventListener('click', function() {
+                const urlToCopy = generatedUrl.textContent;
+                
+                if (!urlToCopy) {
+                    alert('请先生成页面链接');
+                    return;
+                }
+                
+                // 创建临时textarea元素
+                const textarea = document.createElement('textarea');
+                textarea.value = urlToCopy;
+                document.body.appendChild(textarea);
+                
+                // 选择并复制文本
+                textarea.select();
+                textarea.setSelectionRange(0, 99999);
+                
+                try {
+                    const successful = document.execCommand('copy');
+                    if (successful) {
+                        copySuccess.style.display = 'block';
+                        setTimeout(() => {
+                            copySuccess.style.display = 'none';
+                        }, 3000);
+                    } else {
+                        alert('复制失败，请手动复制链接');
+                    }
+                } catch (err) {
+                    console.error('复制失败:', err);
+                    alert('复制失败，请手动复制链接');
+                }
+                
+                // 清理
+                document.body.removeChild(textarea);
+            });
+        }
+        
+        // 检查URL参数，如果是口令页面则显示验证界面
+        function checkUrlForPasswordPage() {
+            const hash = window.location.hash;
+            
+            if (hash.includes('password_page=')) {
+                // 提取编码的口令
+                const encodedPassword = hash.split('password_page=')[1];
+                
+                try {
+                    // 解码口令
+                    const password = decodeURIComponent(atob(encodedPassword));
+                    
+                    // 检查本地存储中是否有对应的页面数据
+                    const savedData = localStorage.getItem('page_data');
+                    if (savedData) {
+                        const pageData = JSON.parse(savedData);
+                        
+                        // 如果口令匹配，显示学生端页面
+                        if (pageData.password === password) {
+                            displayStudentPage(pageData);
+                            return;
+                        }
+                    }
+                    
+                    // 显示口令验证页面
+                    displayPasswordVerificationPage(password);
+                } catch (error) {
+                    console.error('解析口令失败:', error);
+                    // 如果解析失败，显示正常的生成器界面
+                }
+            }
+        }
+        
+        // 显示学生端页面
+        function displayStudentPage(pageData) {
+            // 清除当前页面内容
+            document.body.innerHTML = '';
+            
+            // 创建学生端页面
+            const studentPage = createStudentPage(pageData);
+            document.body.innerHTML = studentPage;
+            
+            // 初始化学生端页面的功能
+            initializeStudentPage(pageData);
+        }
+        
+        // 创建学生端页面HTML
+        function createStudentPage(pageData) {
+            const date = pageData.date || getCurrentDate();
+            const assignments = pageData.assignments || [];
+            const teacherMessage = pageData.teacherMessage || '';
+            
+            // 生成作业HTML
+            let assignmentsHtml = '';
+            if (assignments.length > 0) {
+                assignments.forEach((assignment, index) => {
+                    assignmentsHtml += `
+                        <div class="assignment-box">
+                            <div class="assignment-box-title">
+                                <span>作业 ${index + 1}</span>
+                            </div>
+                            <div class="assignment-content">${assignment}</div>
+                        </div>
+                    `;
+                });
+            } else {
+                assignmentsHtml = `
+                    <div class="no-assignment">
+                        今日暂无作业，请等待老师布置。
+                    </div>
+                `;
+            }
+            
+            return `
+                <div class="main-container">
+                    <!-- 主题切换滑块 -->
+                    <div class="theme-slider-container">
+                        <div class="theme-slider" id="themeSlider">
+                            <div class="slider-dot"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Logo区域 -->
+                    <div class="logo-section">
+                        <div class="logo-container">
+                            <div class="hexagon-icon">
+                                <div class="hexagon"></div>
+                                <div class="hexagon"></div>
+                                <div class="hexagon"></div>
+                                <div class="hexagon"></div>
+                                <div class="hexagon"></div>
+                            </div>
+                            <div class="logo-text" id="logoText">Reborn黑皮书</div>
+                        </div>
+                        <div class="subtitle" id="pageSubtitle">今日作业</div>
+                    </div>
+                    
+                    <!-- 主要内容区域 -->
+                    <div class="content-area">
+                        ${teacherMessage ? `
+                        <div class="teacher-message">
+                            <div class="teacher-message-title">📝 老师留言：</div>
+                            <div class="teacher-message-content">${teacherMessage}</div>
+                        </div>
+                        ` : ''}
+                        
+                        <div class="assignment-container">
+                            <div style="margin-bottom: 15px; text-align: left;">
+                                <h3 style="color: #FFFFFF; font-size: 1.2rem; font-weight: 600;">今日作业内容：</h3>
+                            </div>
+                            ${assignmentsHtml}
+                        </div>
+                        
+                        <!-- 导出按钮 -->
+                        <div class="button-group" style="margin-top: 30px;">
+                            <button class="action-button confirm-button" id="exportButton">
+                                <span>📥</span>
+                                <span>导出作业</span>
+                            </button>
+                        </div>
+                        
+                        <!-- 状态消息 -->
+                        <div class="status-message" id="exportStatusMessage"></div>
+                    </div>
+                    
+                    <!-- 底部信息 -->
+                    <div class="footer">
+                        <div class="copyright" id="copyright">天天进步，每日新生</div>
+                        <div class="date-section">
+                            <div class="date-container">
+                                <div class="date-item">
+                                    <div class="date-value" id="year">${date.year}</div>
+                                    <div class="date-label">年</div>
+                                </div>
+                                <div class="date-item">
+                                    <div class="date-value" id="month">${date.month}</div>
+                                    <div class="date-label">月</div>
+                                </div>
+                                <div class="date-item">
+                                    <div class="date-value" id="day">${date.day}</div>
+                                    <div class="date-label">日</div>
+                                </div>
+                            </div>
+                            <div class="weekday" id="weekday">${date.weekday}</div>
+                            <div class="for-every-reborner">FOR EVERY REBORNER</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // 初始化学生端页面功能
+        function initializeStudentPage(pageData) {
+            // 主题切换
+            const themeSlider = document.getElementById('themeSlider');
+            const logoText = document.getElementById('logoText');
+            const body = document.body;
+            
+            themeSlider.addEventListener('click', function() {
+                if (body.classList.contains('light-theme')) {
+                    body.classList.remove('light-theme');
+                    logoText.textContent = 'Reborn黑皮书';
+                    localStorage.setItem('theme', 'dark');
+                } else {
+                    body.classList.add('light-theme');
+                    logoText.textContent = 'Reborn白皮书';
+                    localStorage.setItem('theme', 'light');
+                }
+            });
+            
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'light') {
+                body.classList.add('light-theme');
+                logoText.textContent = 'Reborn白皮书';
+            }
+            
+            // 更新日期
+            updateDateDisplay();
+            
+            // 导出作业功能
+            const exportButton = document.getElementById('exportButton');
+            const exportStatusMessage = document.getElementById('exportStatusMessage');
+            
+            exportButton.addEventListener('click', function() {
+                const assignments = pageData.assignments || [];
+                const teacherMessage = pageData.teacherMessage || '';
+                const date = pageData.date || getCurrentDate();
+                
+                // 创建导出内容
+                let exportContent = `Reborn黑皮书 - 作业清单\n`;
+                exportContent += `日期：${date.year}年${date.month}月${date.day}日 ${date.weekday}\n\n`;
+                
+                if (teacherMessage) {
+                    exportContent += `老师留言：\n${teacherMessage}\n\n`;
+                }
+                
+                exportContent += `作业内容：\n`;
+                
+                if (assignments.length > 0) {
+                    assignments.forEach((assignment, index) => {
+                        exportContent += `${index + 1}. ${assignment}\n`;
+                    });
+                } else {
+                    exportContent += `今日暂无作业\n`;
+                }
+                
+                exportContent += `\n---\n好好学习，天天进步！\n`;
+                
+                // 创建下载链接
+                const blob = new Blob([exportContent], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `作业_${date.year}${date.month}${date.day}.txt`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                // 显示成功消息
+                exportStatusMessage.textContent = '作业已导出为文本文件';
+                exportStatusMessage.className = 'status-message status-success';
+                exportStatusMessage.style.display = 'block';
+                
+                // 3秒后隐藏消息
+                setTimeout(() => {
+                    exportStatusMessage.style.display = 'none';
+                }, 3000);
+            });
+            
+            // 设置六边形动画
+            document.querySelectorAll('.hexagon').forEach((hexagon, index) => {
+                hexagon.style.animationDelay = `${index * 0.1}s`;
+            });
+        }
+        
+        // 显示口令验证页面
+        function displayPasswordVerificationPage(storedPassword) {
+            // 清除当前页面内容
+            document.body.innerHTML = '';
+            
+            // 创建验证页面
+            const verificationPage = createVerificationPage(storedPassword);
+            document.body.innerHTML = verificationPage;
+            
+            // 初始化验证页面的功能
+            initializeVerificationPage(storedPassword);
+        }
+        
+        // 创建验证页面HTML
+        function createVerificationPage(storedPassword) {
+            const date = getCurrentDate();
+            
+            return `
+                <div class="main-container">
+                    <!-- 主题切换滑块 -->
+                    <div class="theme-slider-container">
+                        <div class="theme-slider" id="themeSlider">
+                            <div class="slider-dot"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Logo区域 -->
+                    <div class="logo-section">
+                        <div class="logo-container">
+                            <div class="hexagon-icon">
+                                <div class="hexagon"></div>
+                                <div class="hexagon"></div>
+                                <div class="hexagon"></div>
+                                <div class="hexagon"></div>
+                                <div class="hexagon"></div>
+                            </div>
+                            <div class="logo-text" id="logoText">Reborn黑皮书</div>
+                        </div>
+                        <div class="subtitle">口令验证</div>
+                    </div>
+                    
+                    <!-- 主要内容区域 -->
+                    <div class="content-area">
+                        <p class="description" id="description">
+                            请输入老师提供的口令以查看今日作业
+                        </p>
+                        
+                        <!-- 口令验证区域 -->
+                        <div style="width: 100%; max-width: 400px; margin: 0 auto;">
+                            <!-- 口令验证按钮样式 -->
+                            <div class="password-generate-box" style="cursor: default; margin-bottom: 30px;">
+                                <div class="password-generate-icon">🔐</div>
+                                <div class="password-generate-text">今日口令</div>
+                            </div>
+                            
+                            <!-- 口令输入区域 -->
+                            <div class="input-group" style="margin-bottom: 20px;">
+                                <label class="input-label">请输入口令：</label>
+                                <input type="password" class="password-input" id="verifyPasswordInput" 
+                                       placeholder="输入老师提供的口令" autocomplete="off">
+                            </div>
+                            
+                            <!-- 验证按钮 -->
+                            <button class="action-button confirm-button" id="verifyButton" style="width: 100%;">
+                                <span>🔑</span>
+                                <span>验证口令</span>
+                            </button>
+                            
+                            <!-- 状态消息 -->
+                            <div class="status-message" id="verifyStatusMessage"></div>
+                            
+                            <!-- 成功区域 -->
+                            <div id="successArea" style="display: none; margin-top: 30px; text-align: center;">
+                                <div style="font-size: 3rem; margin-bottom: 20px; color: #28A745;">✅</div>
+                                <div style="font-size: 1.2rem; font-weight: 600; color: #28A745; margin-bottom: 15px;">
+                                    口令验证成功！
+                                </div>
+                                <div style="color: #CCCCCC; margin-bottom: 25px; line-height: 1.6;">
+                                    口令正确，现在可以查看今日作业了。
+                                </div>
+                                <button class="action-button confirm-button" id="viewAssignmentBtn" style="width: 100%;">
+                                    <span>📚</span>
+                                    <span>查看作业</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 底部信息 -->
+                    <div class="footer">
+                        <div class="copyright" id="copyright">天天进步，每日新生</div>
+                        <div class="date-section">
+                            <div class="date-container">
+                                <div class="date-item">
+                                    <div class="date-value" id="year">${date.year}</div>
+                                    <div class="date-label">年</div>
+                                </div>
+                                <div class="date-item">
+                                    <div class="date-value" id="month">${date.month}</div>
+                                    <div class="date-label">月</div>
+                                </div>
+                                <div class="date-item">
+                                    <div class="date-value" id="day">${date.day}</div>
+                                    <div class="date-label">日</div>
+                                </div>
+                            </div>
+                            <div class="weekday" id="weekday">${date.weekday}</div>
+                            <div class="for-every-reborner">FOR EVERY REBORNER</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // 初始化验证页面功能
+        function initializeVerificationPage(storedPassword) {
+            // 主题切换
+            const themeSlider = document.getElementById('themeSlider');
+            const logoText = document.getElementById('logoText');
+            const body = document.body;
+            
+            themeSlider.addEventListener('click', function() {
+                if (body.classList.contains('light-theme')) {
+                    body.classList.remove('light-theme');
+                    logoText.textContent = 'Reborn黑皮书';
+                    localStorage.setItem('theme', 'dark');
+                } else {
+                    body.classList.add('light-theme');
+                    logoText.textContent = 'Reborn白皮书';
+                    localStorage.setItem('theme', 'light');
+                }
+            });
+            
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'light') {
+                body.classList.add('light-theme');
+                logoText.textContent = 'Reborn白皮书';
+            }
+            
+            // 更新日期
+            updateDateDisplay();
+            
+            // 验证口令功能
+            const verifyButton = document.getElementById('verifyButton');
+            const verifyPasswordInput = document.getElementById('verifyPasswordInput');
+            const verifyStatusMessage = document.getElementById('verifyStatusMessage');
+            const successArea = document.getElementById('successArea');
+            const viewAssignmentBtn = document.getElementById('viewAssignmentBtn');
+            
+            verifyButton.addEventListener('click', function() {
+                const inputPassword = verifyPasswordInput.value.trim();
+                
+                if (!inputPassword) {
+                    verifyStatusMessage.textContent = '请输入口令';
+                    verifyStatusMessage.className = 'status-message status-error';
+                    verifyStatusMessage.style.display = 'block';
+                    return;
+                }
+                
+                // 检查本地存储中是否有对应的页面数据
+                const savedData = localStorage.getItem('page_data');
+                if (savedData) {
+                    const pageData = JSON.parse(savedData);
+                    
+                    if (inputPassword === pageData.password) {
+                        // 口令正确，显示学生端页面
+                        verifyStatusMessage.textContent = '口令正确！';
+                        verifyStatusMessage.className = 'status-message status-success';
+                        verifyStatusMessage.style.display = 'block';
+                        
+                        // 显示学生端页面
+                        setTimeout(() => {
+                            displayStudentPage(pageData);
+                        }, 1000);
+                        return;
+                    }
+                }
+                
+                // 如果没有保存的数据或口令不匹配
+                if (inputPassword === storedPassword) {
+                    // 口令正确
+                    verifyStatusMessage.textContent = '口令正确！';
+                    verifyStatusMessage.className = 'status-message status-success';
+                    verifyStatusMessage.style.display = 'block';
+                    
+                    // 显示成功区域
+                    setTimeout(() => {
+                        verifyStatusMessage.style.display = 'none';
+                        successArea.style.display = 'block';
+                        successArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }, 1000);
+                } else {
+                    // 口令错误
+                    verifyStatusMessage.textContent = '口令错误，请重新输入';
+                    verifyStatusMessage.className = 'status-message status-error';
+                    verifyStatusMessage.style.display = 'block';
+                    verifyPasswordInput.value = '';
+                    verifyPasswordInput.focus();
+                }
+            });
+            
+            // 支持回车键验证
+            verifyPasswordInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    verifyButton.click();
+                }
+            });
+            
+            // 查看作业功能
+            viewAssignmentBtn.addEventListener('click', function() {
+                // 检查本地存储中是否有页面数据
+                const savedData = localStorage.getItem('page_data');
+                if (savedData) {
+                    const pageData = JSON.parse(savedData);
+                    displayStudentPage(pageData);
+                } else {
+                    alert('暂无作业数据，请等待老师布置作业');
+                }
+            });
+            
+            // 设置六边形动画
+            document.querySelectorAll('.hexagon').forEach((hexagon, index) => {
+                hexagon.style.animationDelay = `${index * 0.1}s`;
+            });
+        }
+        
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDateDisplay();
+            setupThemeToggle();
+            setupCopyUrl();
+            
+            // 检查URL参数
+            checkUrlForPasswordPage();
+            
+            // 如果不是口令页面，初始化生成器
+            if (!window.location.hash.includes('password_page=')) {
+                // 为口令生成按钮添加事件
+                const passwordGenerateBox = document.getElementById('passwordGenerateBox');
+                passwordGenerateBox.addEventListener('click', showPasswordInput);
+                
+                // 为确认按钮添加事件（第一步：确认口令）
+                const confirmButton = document.getElementById('confirmButton');
+                confirmButton.addEventListener('click', showAssignmentSection);
+                
+                // 为重新设置按钮添加事件
+                const resetButton = document.getElementById('resetButton');
+                resetButton.addEventListener('click', resetPassword);
+                
+                // 为生成页面按钮添加事件（第二步：生成页面）
+                const generatePageButton = document.getElementById('generatePageButton');
+                generatePageButton.addEventListener('click', generateFullPage);
+                
+                // 为返回按钮添加事件
+                const backToPasswordButton = document.getElementById('backToPasswordButton');
+                backToPasswordButton.addEventListener('click', backToPasswordInput);
+                
+                // 为新口令页面按钮添加事件
+                const newPasswordBtn = document.getElementById('newPasswordBtn');
+                newPasswordBtn.addEventListener('click', newPasswordPage);
+                
+                // 支持回车键确认
+                const passwordInput = document.getElementById('passwordInput');
+                passwordInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        showAssignmentSection();
+                    }
+                });
+                
+                // 支持回车键生成页面
+                const teacherMessage = document.getElementById('teacherMessage');
+                teacherMessage.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter' && e.ctrlKey) {
+                        generateFullPage();
+                    }
+                });
+                
+                // 设置六边形动画
+                document.querySelectorAll('.hexagon').forEach((hexagon, index) => {
+                    hexagon.style.animationDelay = `${index * 0.1}s`;
+                });
+                
+                // 更新日期显示定时器
+                setInterval(updateDateDisplay, 60 * 1000);
+            }
+        });
+    </script>
+</body>
+</html>
